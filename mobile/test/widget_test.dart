@@ -625,7 +625,9 @@ class _FakeApi implements UleamMedApi {
   }
 
   @override
-  Future<List<HealthEntry>> listCaregiverPatientHealthEntries(int patientId) async {
+  Future<List<HealthEntry>> listCaregiverPatientHealthEntries(
+    int patientId,
+  ) async {
     return healthEntries;
   }
 
@@ -646,7 +648,9 @@ class _FakeApi implements UleamMedApi {
   }
 
   @override
-  Future<MedicalProfile> loadCaregiverPatientMedicalProfile(int patientId) async {
+  Future<MedicalProfile> loadCaregiverPatientMedicalProfile(
+    int patientId,
+  ) async {
     if (!medicalProfile.shareWithCaregivers) {
       throw const ApiException(
         'El paciente no comparte informacion medica',
@@ -969,12 +973,34 @@ void main() {
     expect(find.text('Medicinas'), findsOneWidget);
     expect(find.text('Consultas'), findsOneWidget);
     expect(find.text('Mi salud'), findsOneWidget);
+    expect(find.text('Cuidadores'), findsOneWidget);
     expect(find.text('Inicio'), findsNothing);
     expect(find.text('Perfil'), findsNothing);
     expect(find.text('Mis medicamentos'), findsOneWidget);
     expect(find.byTooltip('Eliminar'), findsNothing);
     expect(find.byTooltip('Editar'), findsNothing);
     expect(find.text('Agregar'), findsNothing);
+  });
+
+  testWidgets('patient can generate a caregiver invitation code', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_testApp(api: _FakeApi()));
+    await tester.pumpAndSettle();
+    await _loginWithForm(tester);
+
+    await tester.tap(find.text('Cuidadores'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aún no tienes cuidadores'), findsOneWidget);
+    expect(find.text('Generar código'), findsOneWidget);
+
+    await tester.tap(find.text('Generar código'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Código para tu cuidador'), findsOneWidget);
+    expect(find.text('ABCD-2345'), findsOneWidget);
   });
 
   testWidgets('medications tab shows upcoming doses and marks one as taken', (

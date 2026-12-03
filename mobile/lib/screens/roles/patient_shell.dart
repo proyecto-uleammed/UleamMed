@@ -6,11 +6,12 @@ import '../../services/notification_scheduler.dart';
 import '../../services/permission_service.dart';
 import '../../widgets/role_shell_scaffold.dart';
 import '../appointments_screen.dart';
+import '../caregivers_screen.dart';
 import '../medications_screen.dart';
 import '../patient_health_history_screen.dart';
 
 /// Panel del paciente simplificado para adultos mayores:
-/// medicamentos, consultas e historial de salud (solo lectura).
+/// medicamentos, consultas, historial de salud y acceso para sus cuidadores.
 class PatientShell extends StatelessWidget {
   const PatientShell({
     super.key,
@@ -52,6 +53,11 @@ class PatientShell extends StatelessWidget {
           selectedIcon: Icon(Icons.monitor_heart),
           label: 'Mi salud',
         ),
+        NavigationDestination(
+          icon: Icon(Icons.family_restroom_outlined),
+          selectedIcon: Icon(Icons.family_restroom),
+          label: 'Cuidadores',
+        ),
       ],
       tabs: [
         MedicationsScreen(
@@ -63,12 +69,9 @@ class PatientShell extends StatelessWidget {
           permissionService: permissionService,
           onLogout: onLogout,
         ),
-        AppointmentsScreen(
-          api: api,
-          shellTabIndex: 1,
-          readOnly: true,
-        ),
+        AppointmentsScreen(api: api, shellTabIndex: 1, readOnly: true),
         PatientHealthHistoryScreen(api: api),
+        CaregiversScreen(api: api),
       ],
     );
   }
